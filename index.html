@@ -26,30 +26,7 @@ section{padding:35px 0 65px}.section-head{display:flex;justify-content:space-bet
 .community{border:1px solid #4c3267;background:linear-gradient(100deg,#211132,#100d1d);border-radius:16px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.community h2{margin:0 0 8px}.community p{color:var(--muted);margin:0;font-size:13px}
 footer{border-top:1px solid #292238;padding:25px 0;color:#766d83;font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
 @media(max-width:760px){.wrap{padding:0 18px}nav{display:none}.hero{grid-template-columns:1fr;padding-top:52px}.feature{min-height:230px}.cards{grid-template-columns:1fr}.community{align-items:flex-start;flex-direction:column}.section-head p{display:none}}
-  /* ANIMATED PURPLE BACKGROUND */
-body {
-  background:
-    radial-gradient(ellipse at 20% 20%, #40106b 0, transparent 40%),
-    radial-gradient(ellipse at 80% 70%, #241052 0, transparent 45%),
-    #080711;
-  background-size: 200% 200%;
-  animation: purpleMove 10s ease-in-out infinite alternate;
-}
 
-@keyframes purpleMove {
-  0% { background-position: 0% 0%; }
-  100% { background-position: 100% 100%; }
-}
-
-.feature {
-  box-shadow: 0 0 35px #a855f744;
-  animation: purpleGlow 3s ease-in-out infinite alternate;
-}
-
-@keyframes purpleGlow {
-  from { box-shadow: 0 0 15px #a855f744; }
-  to { box-shadow: 0 0 45px #d946ef99; }
-}
 </style>
 </head>
 <body>
