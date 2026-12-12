@@ -1,109 +1,150 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="tr">
 <head>
- <link rel="icon" type="image/png" href="<link rel="icon" type="image/png" href="DD4446B5-0085-4A7B-837C-D22D272F6B18.png"
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080711">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
 <title>P4TKYX TEAM</title>
 <style>
-:root{--bg:#080711;--panel:#100d1d;--purple:#a855f7;--pink:#e879f9;--muted:#aaa3bd}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 5%,#281044 0,transparent 35%),var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif}
-.wrap{max-width:1180px;margin:auto;padding:0 28px}
-header{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292238}
-.logo{font-weight:900;letter-spacing:2px;font-size:19px}.logo span{color:var(--pink)}
-nav{display:flex;gap:28px}nav a,footer a{color:#c8c1d5;text-decoration:none;font-size:13px}nav a:hover,footer a:hover{color:#fff}
-.join{border:1px solid #8b5cf6;border-radius:10px;padding:11px 17px;color:white;text-decoration:none;font-size:13px}
-.hero{padding:76px 0 55px;display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:stretch}
-.kicker{color:var(--pink);font-size:11px;letter-spacing:4px;font-weight:bold}
-h1{font-size:clamp(44px,7vw,82px);line-height:.94;letter-spacing:-3px;margin:18px 0 20px;font-style:italic}
-h1 span{color:#c084fc}.sub{color:var(--muted);line-height:1.7;max-width:520px}
-.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}.primary{background:linear-gradient(110deg,#9333ea,#d946ef);color:white;padding:14px 20px;border-radius:9px;text-decoration:none;font-weight:bold;font-size:13px}.secondary{border:1px solid #514363;color:white;padding:14px 20px;border-radius:9px;text-decoration:none;font-size:13px}
-.feature{min-height:300px;border:1px solid #45305d;border-radius:18px;background:linear-gradient(145deg,rgba(168,85,247,.3),rgba(18,12,31,.96) 55%),radial-gradient(circle at 70% 35%,#8b5cf6,transparent 40%);padding:25px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
-.feature:after{content:"P";position:absolute;right:-15px;bottom:-90px;font-size:300px;font-weight:900;color:#ffffff0b;font-style:italic}
-.feature small{color:#e9d5ff;letter-spacing:3px}.feature strong{font-size:32px;max-width:250px;line-height:1.05;font-style:italic;z-index:1}.feature p{color:#d5c8e5;font-size:13px;z-index:1}
-section{padding:35px 0 65px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px}.section-head h2{font-size:28px;margin:8px 0 0}.section-head p{color:var(--muted);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#171126,#0e0b17);border:1px solid #30233f;border-radius:14px;padding:22px;min-height:145px}.num{color:var(--pink);font-size:11px;letter-spacing:2px}.card h3{margin:18px 0 8px}.card p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
-.community{border:1px solid #4c3267;background:linear-gradient(100deg,#211132,#100d1d);border-radius:16px;padding:28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.community h2{margin:0 0 8px}.community p{color:var(--muted);margin:0;font-size:13px}
-footer{border-top:1px solid #292238;padding:25px 0;color:#766d83;font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
-@media(max-width:760px){.wrap{padding:0 18px}nav{display:none}.hero{grid-template-columns: repeat(2, minmax(0, 1fr));;padding-top:52px}.feature{min-height:230px}.cards{grid-template-columns:repeat(2,1fr)}.community{align-items:flex-start;flex-direction:column}.section-head p{display:none}}
-/* PURPLE SMOKE EFFECT */
-body {
-  background: #080711;
-  position: relative;
-  isolation: isolate;
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+background:#080808;color:white;
+font-family:Arial,sans-serif;
+overflow-x:hidden
 }
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: -35%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 20% 30%, #8b00ff88, transparent 35%),
-    radial-gradient(ellipse at 75% 40%, #4b008288, transparent 35%),
-    radial-gradient(ellipse at 50% 80%, #a020f088, transparent 40%);
-  filter: blur(70px);
-  animation: purpleSmoke 12s ease-in-out infinite alternate;
+body:before{
+content:"";position:fixed;inset:-30%;
+background:
+radial-gradient(ellipse at 20% 30%,#a0000055,transparent 40%),
+radial-gradient(ellipse at 80% 70%,#ff101033,transparent 40%);
+filter:blur(65px);
+animation:smoke 10s infinite alternate;
+z-index:-1;pointer-events:none
 }
-
-@keyframes purpleSmoke {
-  from {
-    transform: translate(-3%, -2%) scale(1);
-  }
-  to {
-    transform: translate(3%, 2%) scale(1.15);
-  }
+@keyframes smoke{
+to{transform:translate(5%,3%) scale(1.15)}
 }
-.main-logo {
-  width: 220px;
-  height: auto;
-  display: block;
-  margin: 30px auto;
-  filter: drop-shadow(0 0 15px #8b00ff);
+.wrap{max-width:1150px;margin:auto;padding:0 22px}
+header{
+height:80px;display:flex;align-items:center;
+justify-content:space-between;
+border-bottom:1px solid #292020
 }
- /* MOBILE DESIGN */
-@media (max-width: 600px) {
-  .main-logo {
-    width: 170px;
-    margin: 20px auto;
-  }
-
-  body {
-    overflow-x: hidden;
-  }
-
-  .container {
-    width: 92%;
-    margin: auto;
-  }
-}@media (max-width: 600px) {
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .card {
-    min-width: 0;
-    padding: 14px;
-  }
+.logo{font-size:22px;font-weight:900;letter-spacing:2px}
+.logo span{color:#ff2020}
+nav{display:flex;gap:24px}
+nav a{color:#ccc;text-decoration:none;font-size:13px}
+nav a:hover{color:#ff3030}
+.hero{padding:100px 0 75px}
+.kicker{color:#ff2929;font-size:12px;letter-spacing:4px;font-weight:bold}
+h1{font-size:clamp(48px,9vw,95px);line-height:.95;margin:22px 0;font-style:italic}
+h1 span{color:#ff2424}
+.sub{color:#aaa;line-height:1.8;max-width:500px}
+.actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.btn{padding:15px 23px;text-decoration:none;font-size:13px;font-weight:bold;border-radius:5px}
+.red{background:#e31313;color:white}
+.dark{border:1px solid #633030;color:white}
+section{padding:45px 0 65px}
+.heading{margin-bottom:25px}
+.heading small{color:#ff2929;letter-spacing:3px}
+.heading h2{font-size:29px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{
+background:#111;border:1px solid #382020;
+padding:25px;border-radius:10px;
+transition:.3s
+}
+.card:hover{border-color:#ff2424;transform:translateY(-5px)}
+.card small{color:#ff2929;letter-spacing:2px}
+.card h3{margin:18px 0 10px}
+.card p{font-size:13px;color:#aaa;line-height:1.7}
+.community{
+padding:35px;background:linear-gradient(100deg,#300909,#111);
+border:1px solid #672020;border-radius:12px;
+display:flex;align-items:center;justify-content:space-between;gap:20px
+}
+.community p{color:#aaa;margin-top:10px;font-size:13px}
+footer{padding:28px 0;border-top:1px solid #292020;color:#777;font-size:12px}
+@media(max-width:700px){
+nav{display:none}
+.hero{padding:75px 0 55px}
+.cards{grid-template-columns:1fr}
+.community{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
-<body> <link rel="icon" type="image/png" href="DD4446B5-0085-4A7B-837C-D22D272F6B18.png">
+<body>
 <div class="wrap">
-<header><div class="logo"><span>P4TKYX</span> TEAM</div>
+<header>
+<div class="logo">亗 <span>P4TKYX</span> TEAM</div>
+<nav>
+<a href="#home">Ana Sayfa</a>
+<a href="#games">Oyunlar</a>
+<a href="#squad">Takım</a>
+<a href="#community">Topluluk</a>
+</nav>
+</header>
+
 <main id="home">
 <div class="hero">
-<div><div class="kicker">GAMING · ESPORTS · COMMUNITY</div><h1>PLAY BEYOND<br><span>THE LIMIT.</span></h1><p class="sub">Sınırları aş. Takım ruhunu hisset. P4TKYX TEAM dünyasına hoş geldin.</p><div class="actions"><a class="primary" href="#squad">TAKIMI KEŞFET ↗</a><a class="secondary" href="#about">DAHA FAZLASI</a></div></div>
-<div class="feature"><small>P4TKYX TEAM / EST. 2026</small><strong>YOUR GAME.<br>YOUR RULES.</strong><p>Birlikte oyna. Birlikte yüksel.</p></div>
+<div class="kicker">GAMING · ESPORTS · COMMUNITY</div>
+<h1>PLAY<br><span>WITHOUT</span><br>LIMITS.</h1>
+<p class="sub">Sınırları aş. Takım ruhunu hisset. P4TKYX TEAM dünyasına hoş geldin.</p>
+<div class="actions">
+<a class="btn red" href="#games">OYUNLARI KEŞFET ↗</a>
+<a class="btn dark" href="#community">TOPLULUĞA KATIL</a>
 </div>
-<section id="about"><div class="section-head"><div><div class="kicker">WHO WE ARE</div><h2>SADECE BİR TAKIM DEĞİL.</h2></div><p>Birlikte daha güçlüyüz.</p></div><div class="cards"><article class="card"><div class="num">01 / TEAM</div><h3>Takım Ruhu</h3><p>Birlik, saygı ve birlikte gelişme üzerine kurulu bir topluluk.</p></article><article class="card"><div class="num">02 / COMPETE</div><h3>Rekabet</h3><p>Her maçta daha iyisini hedefleyen oyuncular.</p></article><article class="card"><div class="num">03 / COMMUNITY</div><h3>Topluluk</h3><p>Oyunu seven, eğlenmeyi ve paylaşmayı bilen insanlar.</p></article></div></section>
-<section id="squad"><div class="section-head"><div><div class="kicker">THE SQUAD</div><h2>TAKIM KADROSU</h2></div><p>Oyuncu profilleri yakında.</p></div><div class="cards"><article class="card"><div class="num">PLAYER 01</div><h3>Oyuncu adı</h3><p>Takım kaptanı</p></article><article class="card"><div class="num">PLAYER 02</div><h3>Oyuncu adı</h3><p>Takım oyuncusu</p></article><article class="card"><div class="num">PLAYER 03</div><h3>Oyuncu adı</h3><p>Takım oyuncusu</p></article></div></section>
-<section id="community"><div class="community"><div><h2>P4TKYX TEAM'E KATIL.</h2><p>Topluluğumuzun bir parçası ol.</p></div><a class="primary" href="mailto:hello@example.com">BİZİMLE İLETİŞİME GEÇ ↗</a></div></section>
+</div>
+
+<section id="games">
+<div class="heading">
+<small>GAMES / 01</small>
+<h2>OYUN DÜNYASI</h2>
+</div>
+<div class="cards">
+<article class="card">
+<small>GAME 01</small>
+<h3>PUBG MOBILE</h3>
+<p>Takımını kur. Mücadeleye katıl.</p>
+</article>
+<article class="card">
+<small>GAME 02</small>
+<h3>COMING SOON</h3>
+<p>Yeni oyunlar yakında burada.</p>
+</article>
+<article class="card">
+<small>GAME 03</small>
+<h3>COMING SOON</h3>
+<p>Yeni maceralar seni bekliyor.</p>
+</article>
+</div>
+</section>
+
+<section id="squad">
+<div class="heading">
+<small>THE TEAM / 02</small>
+<h2>TAKIM KADROSU</h2>
+</div>
+<div class="cards">
+<article class="card"><small>PLAYER 01</small><h3>KAPTAN</h3><p>Takım lideri.</p></article>
+<article class="card"><small>PLAYER 02</small><h3>OYUNCU</h3><p>Takım üyesi.</p></article>
+<article class="card"><small>PLAYER 03</small><h3>OYUNCU</h3><p>Takım üyesi.</p></article>
+</div>
+</section>
+
+<section id="community">
+<div class="community">
+<div>
+<h2>P4TKYX TEAM</h2>
+<p>Birlikte oyna. Birlikte yüksel.</p>
+</div>
+<a class="btn red" href="#home">KEŞFET ↗</a>
+</div>
+</section>
 </main>
-<footer><span>© 2026 P4TKYX TEAM. Tüm hakları saklıdır.</span><span><a href="#home">Yukarı çık ↑</a></span></footer>
+<footer>© 2026 P4TKYX TEAM. TÜM HAKLARI SAKLIDIR.</footer>
 </div>
-</body></html>
+</body>
+</html>
