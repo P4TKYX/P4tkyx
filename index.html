@@ -119,6 +119,19 @@ body::before {
   filter: blur(45px);
   animation: smoke 12s ease-in-out infinite alternate;
 }
+ body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 40%, rgba(220, 0, 0, 0.35), transparent 35%),
+    radial-gradient(ellipse at 75% 60%, rgba(150, 0, 0, 0.4), transparent 40%),
+    radial-gradient(ellipse at 50% 20%, rgba(255, 20, 20, 0.2), transparent 35%);
+  filter: blur(45px);
+  animation: smoke 12s ease-in-out infinite alternate;
+} 
 </style>
 </head>
 <body>
