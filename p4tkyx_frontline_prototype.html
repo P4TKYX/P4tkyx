@@ -1,70 +1,253 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>P4TKYX FRONTLINE — Prototip 0.1</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>P4TKYX FRONTLINE — Prototip 0.2</title>
 <style>
-:root{--red:#e12b35;--bg:#090b0f;--panel:#151a21;--muted:#9ba5b1}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f5f7;font-family:Arial,sans-serif;touch-action:none}
-#game{display:block;width:100vw;height:100dvh;background:#20282b}
-.hud{position:fixed;z-index:2;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.brand,.stats{background:#090b0fdd;border:1px solid #39414b;padding:9px 11px;border-radius:8px;box-shadow:0 4px 18px #0008}
-.brand b{color:var(--red);letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:3px}
-.stats{text-align:right;font-size:12px;line-height:1.6}.stats strong{color:#ff626a}
-#message{position:fixed;z-index:3;top:92px;left:50%;transform:translateX(-50%);background:#080a0dcc;border:1px solid #5a252b;padding:8px 12px;border-radius:7px;font-size:12px;white-space:nowrap}
-.controls{position:fixed;z-index:3;bottom:22px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-.pad{width:124px;height:124px;border:1px solid #ffffff45;border-radius:50%;background:#0a0d12a8;position:relative;pointer-events:auto}
-.knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#d52b35cc;border:2px solid #ff8b91;left:37px;top:37px;box-shadow:0 0 18px #e12b3555}
-.actions{display:flex;gap:12px;align-items:end;pointer-events:auto}
-.action{border:1px solid #ff626a;background:#8f1c25dd;color:white;border-radius:50%;width:68px;height:68px;font-weight:bold;font-size:11px}
-.action.secondary{width:58px;height:58px;background:#171d25dd;border-color:#8c98a5}
-#overlay{position:fixed;inset:0;z-index:5;background:#080a0fee;display:flex;align-items:center;justify-content:center;padding:24px}
-.card{max-width:360px;width:100%;background:linear-gradient(145deg,#1b222b,#0d1117);border:1px solid #6b252b;border-radius:14px;padding:24px;text-align:center}
-.card h1{font-size:25px;letter-spacing:2px;margin:0 0 6px}.card h1 span{color:var(--red)}
-.card p{color:#b7c0ca;font-size:13px;line-height:1.5}
-.start{width:100%;padding:15px;border:0;border-radius:8px;background:var(--red);color:white;font-weight:bold;letter-spacing:1px;font-size:14px;margin-top:10px}
-.note{font-size:10px!important;color:#89939f!important}
-@media(min-width:700px){.controls{max-width:760px;left:50%;right:auto;width:90%;transform:translateX(-50%)}}
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080808;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
+ touch-action:none;
+}
+#game{width:100vw;height:100dvh;display:block}
+.hud{
+ position:absolute;top:0;left:0;width:100%;
+ padding:15px;display:flex;justify-content:space-between;
+ background:linear-gradient(#000d,transparent);
+ pointer-events:none;
+}
+.logo{font-size:19px;font-weight:900;color:#ff3030}
+.info{font-size:12px;text-align:right;line-height:1.6}
+#joystick{
+ position:absolute;bottom:35px;left:28px;
+ width:125px;height:125px;border-radius:50%;
+ background:#ffffff18;border:2px solid #ffffff55;
+ touch-action:none;
+}
+#stick{
+ position:absolute;width:48px;height:48px;
+ left:36px;top:36px;border-radius:50%;
+ background:#e52b2b;border:2px solid white;
+}
+#message{
+ position:absolute;bottom:175px;left:0;width:100%;
+ text-align:center;color:#ddd;font-size:12px;
+ pointer-events:none;
+}
+#mission{
+ position:absolute;top:75px;left:15px;
+ padding:10px 13px;background:#111c;
+ border-left:3px solid #e52b2b;
+ font-size:12px;line-height:1.6;
+}
+#reset{
+ position:absolute;right:22px;bottom:55px;
+ background:#b51d1d;color:white;border:0;
+ border-radius:10px;padding:13px 16px;
+ font-weight:bold;
+}
 </style>
 </head>
 <body>
+
 <canvas id="game"></canvas>
-<div class="hud"><div class="brand"><b>P4TKYX</b> FRONTLINE<small>PROTOTİP 0.1 · ŞEHİR</small></div><div class="stats">TAKIM <strong>40 / 40</strong><br>HEDEF <strong id="score">0 / 5</strong></div></div>
-<div id="message">Eğitim alanı · Hareket et ve işaretli hedefleri bul</div>
-<div class="controls"><div class="pad" id="pad"><div class="knob" id="knob"></div></div><div class="actions"><button class="action secondary" id="look">BAKIŞ</button><button class="action" id="tag">İŞARETLE</button></div></div>
-<div id="overlay"><div class="card"><h1><span>P4TKYX</span> FRONTLINE</h1><p>İlk şehir prototipine hoş geldin. Parmağını sol kontrol alanında sürükleyerek karakteri hareket ettir. Kırmızı işaretli eğitim hedeflerine yaklaş ve <b>İŞARETLE</b> düğmesine bas.</p><button class="start" id="start">EĞİTİME BAŞLA</button><p class="note">Bu, tarayıcıda çalışan erken bir oynanış taslağıdır; çevrim içi 40v40 henüz etkin değildir.</p></div></div>
+
+<div class="hud">
+ <div class="logo">亗 P4TKYX</div>
+ <div class="info">
+  FRONTLINE<br>
+  <span id="status">EĞİTİM MODU</span>
+ </div>
+</div>
+
+<div id="mission">
+ <b style="color:#ff4444">GÖREV 01</b><br>
+ Şehir bölgesini keşfet.<br>
+ <span id="position">Konum: 0 / 0</span>
+</div>
+
+<div id="message">Askeri hareket ettirmek için joystick'i kullan.</div>
+
+<div id="joystick"><div id="stick"></div></div>
+<button id="reset">YENİDEN BAŞLAT</button>
+
 <script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W,H,dpr,player={x:0,y:0,dir:0},score=0,started=false,targets=[],move={x:0,y:0},lookMode=false;
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makeTargets()}
-function makeTargets(){targets=[];for(let i=0;i<5;i++)targets.push({x:(Math.random()-.5)*850,y:(Math.random()-.5)*850,done:false})}
-function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#293236';ctx.fillRect(0,0,W,H);
-let ox=W/2-player.x,oy=H/2-player.y;
-ctx.save();ctx.translate(ox,oy);
-// street grid and blocks
-ctx.fillStyle='#394247';for(let x=-1200;x<=1200;x+=240)ctx.fillRect(x-42,-1300,84,2600);for(let y=-1200;y<=1200;y+=240)ctx.fillRect(-1300,y-42,2600,84);
-for(let x=-1200;x<=1200;x+=240)for(let y=-1200;y<=1200;y+=240){ctx.fillStyle=((x+y)/240)%2?'#535b5e':'#485155';ctx.fillRect(x+55,y+55,130,130);ctx.fillStyle='#687174';ctx.fillRect(x+67,y+67,106,106);ctx.fillStyle='#333b40';ctx.fillRect(x+85,y+85,70,70)}
-// cover props
-for(let x=-1100;x<=1100;x+=120)for(let y=-1100;y<=1100;y+=120){if((Math.abs(x+y)/120)%3<1){ctx.fillStyle='#77715f';ctx.fillRect(x+10,y+8,24,12)}}
-targets.forEach(t=>{if(t.done)return;ctx.beginPath();ctx.arc(t.x,t.y,18,0,Math.PI*2);ctx.fillStyle='#d92f3b';ctx.fill();ctx.strokeStyle='#ffb0b4';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('E',t.x,t.y+4)});
-ctx.restore();
-// player
-ctx.save();ctx.translate(W/2,H/2);ctx.rotate(player.dir);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d7dde2';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e12b35';ctx.fillRect(-5,-20,10,13);ctx.restore();
-// compass
-ctx.fillStyle='#ffffffaa';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('N',W/2, H/2-35);
-requestAnimationFrame(draw)}
-function update(){if(!started)return;player.x+=move.x*3.2;player.y+=move.y*3.2;if(Math.abs(move.x)+Math.abs(move.y)>.1)player.dir=Math.atan2(move.y,move.x)}
-function loop(){update();requestAnimationFrame(loop)}
-const pad=document.getElementById('pad'),knob=document.getElementById('knob');let active=false;
-function setMove(e){let r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;move={x:dx/max,y:dy/max}}
-pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);setMove(e)});
-pad.addEventListener('pointermove',e=>{if(active)setMove(e)});
-function stop(){active=false;move={x:0,y:0};knob.style.transform='translate(0,0)'}
-pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
-document.getElementById('tag').onclick=()=>{if(!started)return;let t=targets.filter(t=>!t.done).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(t&&Math.hypot(t.x-player.x,t.y-player.y)<95){t.done=true;score++;document.getElementById('score').textContent=score+' / 5';document.getElementById('message').textContent=score===5?'Eğitim tamamlandı! Harika başlangıç.':'Hedef işaretlendi · '+(5-score)+' hedef kaldı';}else document.getElementById('message').textContent='Hedefe biraz daha yaklaş';};
-document.getElementById('look').onclick=()=>{lookMode=!lookMode;player.dir+=Math.PI/4;document.getElementById('message').textContent=lookMode?'Bakış yönü değiştirildi':'Hareket moduna dönüldü'};
-document.getElementById('start').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('message').textContent='Eğitim alanı · Hedeflere yaklaş ve işaretle'};
-addEventListener('resize',resize);resize();draw();loop();
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W,H;
+function resize(){
+ W=canvas.width=window.innerWidth;
+ H=canvas.height=window.innerHeight;
+}
+window.addEventListener("resize",resize);
+resize();
+
+const world={width:1800,height:1800};
+
+let player={x:900,y:900,angle:0,speed:0};
+let camera={x:0,y:0};
+let joy={x:0,y:0,active:false};
+let buildings=[];
+
+function makeCity(){
+ buildings=[];
+ for(let y=100;y<1700;y+=240){
+  for(let x=100;x<1700;x+=260){
+   buildings.push({
+    x:x+Math.random()*45,
+    y:y+Math.random()*45,
+    w:100+Math.random()*65,
+    h:85+Math.random()*75
+   });
+  }
+ }
+}
+makeCity();
+
+function drawWorld(){
+ ctx.fillStyle="#303630";
+ ctx.fillRect(0,0,world.width,world.height);
+
+ // Yollar
+ ctx.fillStyle="#484b49";
+ for(let x=0;x<world.width;x+=260)
+  ctx.fillRect(x,0,65,world.height);
+ for(let y=0;y<world.height;y+=240)
+  ctx.fillRect(0,y,world.width,55);
+
+ // Yol çizgileri
+ ctx.strokeStyle="#a5a08a";
+ ctx.lineWidth=2;
+ ctx.setLineDash([18,18]);
+ for(let x=30;x<world.width;x+=260){
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.height);ctx.stroke();
+ }
+ ctx.setLineDash([]);
+
+ // Binalar
+ buildings.forEach(b=>{
+  ctx.fillStyle="#171a19";
+  ctx.fillRect(b.x+7,b.y+8,b.w,b.h);
+  ctx.fillStyle="#62645e";
+  ctx.fillRect(b.x,b.y,b.w,b.h);
+  ctx.fillStyle="#424641";
+  ctx.fillRect(b.x+8,b.y+8,b.w-16,b.h-16);
+  ctx.fillStyle="#9c302a";
+  ctx.fillRect(b.x+12,b.y+12,20,5);
+ });
+
+ // Harita sınırı
+ ctx.strokeStyle="#a22";
+ ctx.lineWidth=8;
+ ctx.strokeRect(0,0,world.width,world.height);
+}
+
+function drawSoldier(){
+ ctx.save();
+ ctx.translate(player.x,player.y);
+ ctx.rotate(player.angle);
+
+ // Gölge
+ ctx.fillStyle="#0008";
+ ctx.beginPath();ctx.ellipse(3,7,18,12,0,0,Math.PI*2);ctx.fill();
+
+ // Bacaklar
+ ctx.fillStyle="#202522";
+ ctx.fillRect(-12,-8,10,23);
+ ctx.fillRect(3,-8,10,23);
+
+ // Sırt çantası
+ ctx.fillStyle="#292e29";
+ ctx.fillRect(-19,-12,9,24);
+
+ // Gövde
+ ctx.fillStyle="#42483c";
+ ctx.beginPath();ctx.roundRect(-11,-17,23,34,6);ctx.fill();
+
+ // Kask
+ ctx.fillStyle="#181d19";
+ ctx.beginPath();ctx.arc(1,-19,11,0,Math.PI*2);ctx.fill();
+
+ // Kırmızı işaret
+ ctx.fillStyle="#e52b2b";
+ ctx.fillRect(-3,-5,8,5);
+
+ ctx.restore();
+}
+
+function update(){
+ if(joy.active){
+  player.x+=joy.x*2.8;
+  player.y+=joy.y*2.8;
+  if(Math.abs(joy.x)+Math.abs(joy.y)>.1)
+   player.angle=Math.atan2(joy.y,joy.x)+Math.PI/2;
+ }
+ player.x=Math.max(30,Math.min(world.width-30,player.x));
+ player.y=Math.max(30,Math.min(world.height-30,player.y));
+
+ camera.x=player.x-W/2;
+ camera.y=player.y-H/2;
+ camera.x=Math.max(0,Math.min(world.width-W,camera.x));
+ camera.y=Math.max(0,Math.min(world.height-H,camera.y));
+
+ document.getElementById("position").textContent=
+ "Konum: "+Math.round(player.x)+" / "+Math.round(player.y);
+}
+
+function draw(){
+ update();
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ ctx.translate(-camera.x,-camera.y);
+ drawWorld();
+ drawSoldier();
+ ctx.restore();
+
+ requestAnimationFrame(draw);
+}
+draw();
+
+// Joystick
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+function moveStick(e){
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=38;
+ const length=Math.hypot(x,y);
+ if(length>max){x=x/length*max;y=y/length*max;}
+ joy.x=x/max;
+ joy.y=y/max;
+ stick.style.left=(36+x)+"px";
+ stick.style.top=(36+y)+"px";
+}
+
+joystick.addEventListener("pointerdown",e=>{
+ joy.active=true;
+ joystick.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(joy.active)moveStick(e);
+});
+function stopStick(){
+ joy.active=false;joy.x=0;joy.y=0;
+ stick.style.left="36px";
+ stick.style.top="36px";
+}
+joystick.addEventListener("pointerup",stopStick);
+joystick.addEventListener("pointercancel",stopStick);
+
+document.getElementById("reset").addEventListener("click",()=>{
+ player.x=900;player.y=900;player.angle=0;
+ stopStick();
+});
 </script>
-</body></html>
+</body>
+</html>
