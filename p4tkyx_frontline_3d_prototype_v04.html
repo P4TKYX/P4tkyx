@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>P4TKYX FRONTLINE — 3D Prototype 0.4</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0a;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+#top{position:fixed;top:0;left:0;right:0;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#050707dd,transparent);pointer-events:none}
+#logo{font-weight:900;letter-spacing:1px;color:#ff3939;font-size:19px;text-shadow:0 0 12px #b11}
+#status{text-align:right;font-size:11px;line-height:1.6;color:#eee}
+#mission{position:fixed;top:62px;left:14px;background:#080b0bd9;border-left:3px solid #e52d2d;padding:9px 12px;font-size:11px;line-height:1.6;pointer-events:none}
+#joy{position:fixed;left:24px;bottom:28px;width:128px;height:128px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff66;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;left:38px;top:38px;border-radius:50%;background:#d92b2b;border:2px solid #fff;box-shadow:0 0 15px #d22}
+#look{position:fixed;right:0;bottom:0;width:48%;height:55%;touch-action:none}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:13px;font-size:10px;color:#ddd;background:#080b0bb0;padding:7px 10px;border-radius:8px;white-space:nowrap;pointer-events:none}
+#reset{position:fixed;right:15px;top:70px;border:1px solid #a33;background:#171010dd;color:#fff;border-radius:8px;padding:9px 11px;font-size:11px}
+#error{position:fixed;inset:20% 8% auto;background:#260d0d;color:#fff;padding:16px;border:1px solid #d44;border-radius:10px;display:none;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="top"><div id="logo">亗 P4TKYX</div><div id="status">FRONTLINE<br>3D EĞİTİM PROTOTİPİ</div></div>
+<div id="mission"><b style="color:#ff5555">GÖREV 01</b><br>Şehir bölgesini keşfet.<br><span id="coords">Konum: 0 / 0</span></div>
+<button id="reset">SIFIRLA</button>
+<div id="joy"><div id="knob"></div></div>
+<div id="look"></div>
+<div id="hint">Sol joystick: hareket · Sağ alan: kamerayı çevir</div>
+<div id="error">3D sahne yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87918d);
+scene.fog=new THREE.Fog(0x87918d,28,115);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+scene.add(new THREE.HemisphereLight(0xcbd9e2,0x343a32,2.0));
+const sun=new THREE.DirectionalLight(0xffe4c4,2.4);
+sun.position.set(-18,30,15);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;
+scene.add(sun);
+
+const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const groundMat=mat(0x4c554e);
+const roadMat=mat(0x292e2d);
+const concrete=mat(0x666b66);
+const darkConcrete=mat(0x3e4542);
+const red=mat(0x9d2025,.55);
+const glass= new THREE.MeshStandardMaterial({color:0x253a40,metalness:.45,roughness:.25});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),groundMat);
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// Şehir zemini ve yollar
+function box(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+for(let i=-4;i<=4;i++){
+ box(scene,5,.025,200,roadMat,i*24,.015,0);
+ box(scene,200,.025,5,roadMat,0,.016,i*24);
+ for(let z=-95;z<100;z+=10){
+  box(scene,.12,.03,3,mat(0xb9b49c),i*24,.04,z);
+ }
+}
+function building(x,z,w,d,h){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ box(g,w,h,d,concrete,0,h/2,0);
+ box(g,w+.3,.35,d+.3,darkConcrete,0,h+.16,0);
+ // pencere sıraları
+ for(let yy=1.5;yy<h-1;yy+=2.1){
+  for(let xx=-w/2+1;xx<w/2-0.4;xx+=2.1){
+   box(g,.95,.9,.08,glass,xx,yy,d/2+.045);
+   box(g,.95,.9,.08,glass,xx,yy,-d/2-.045);
+  }
+  for(let zz=-d/2+1;zz<d/2-.4;zz+=2.1){
+   box(g,.08,.9,.95,glass,w/2+.045,yy,zz);
+   box(g,.08,.9,.95,glass,-w/2-.045,yy,zz);
+  }
+ }
+ box(g,w*.25,.22,.18,red,0,h-.4,d/2+.13);
+}
+const blocks=[
+[-17,-18,12,12,10],[15,-19,15,12,14],[-17,16,13,15,8],[17,18,14,13,12],
+[-43,-42,16,14,17],[43,-42,14,16,11],[-43,42,15,13,13],[43,43,17,15,18],
+[-72,-15,18,18,12],[72,15,18,18,15],[-12,-68,18,16,16],[18,68,18,16,10]
+];
+blocks.forEach(a=>building(...a));
+
+// Asker: ayrı 3D parçalarla oluşturulmuş başlangıç modeli
+const soldier=new THREE.Group();scene.add(soldier);
+const uniform=mat(0x202722),vest=mat(0x303831),black=mat(0x111513),boots=mat(0x090c0b),helmet=mat(0x171d19),skin=mat(0x8b725e),redMark=mat(0xd52b31,.45);
+function limb(parent,r1,r2,len,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,8),material);
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+// Hareket edebilen bacak grupları: pivot kalçada, parçalar pivotun altında
+const legs=[];
+for(const s of [-1,1]){
+ const leg=new THREE.Group();
+ leg.position.set(s*.17,.78,0);
+ soldier.add(leg);
+ const thigh=limb(leg,.13,.15,.58,uniform,0,-.29,0);
+ box(leg,.22,.18,.38,boots,0,-.69,.08);
+ legs.push(leg);
+}
+// gövde ve yelek
+const torso= new THREE.Mesh(new THREE.CylinderGeometry(.29,.34,.72,10),uniform);
+torso.position.y=1.18;torso.castShadow=true;soldier.add(torso);
+const armor=box(soldier,.59,.57,.34,vest,0,1.22,-.015);
+box(soldier,.16,.13,.035,redMark,0,1.28,.19);
+for(let i=-1;i<=1;i++)box(soldier,.12,.16,.08,black,i*.18,1.12,.2);
+// sırt çantası
+box(soldier,.43,.52,.22,black,0,1.28,-.29);
+box(soldier,.31,.13,.24,vest,0,1.48,-.31);
+// boyun, kafa, kask
+limb(soldier,.105,.105,.16,skin,0,1.62,0);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.19,12,10),skin);head.position.set(0,1.82,0);head.castShadow=true;soldier.add(head);
+const helmetMesh=new THREE.Mesh(new THREE.SphereGeometry(.225,12,9,0,Math.PI*2,0,Math.PI*.58),helmet);
+helmetMesh.position.set(0,1.91,0);helmetMesh.castShadow=true;soldier.add(helmetMesh);
+box(soldier,.34,.055,.25,black,0,1.84,.11);
+// Hareket edebilen kollar: pivot omuzda, eldiven kola bağlı
+const arms=[];
+for(const s of [-1,1]){
+ const shoulder=new THREE.Group();
+ shoulder.position.set(s*.39,1.48,0);
+ soldier.add(shoulder);
+ const arm=limb(shoulder,.105,.13,.57,uniform,0,-.285,0);
+ const glove=new THREE.Mesh(new THREE.SphereGeometry(.105,8,8),black);
+ glove.position.set(0,-.59,.02);shoulder.add(glove);
+ box(soldier,.19,.19,.2,vest,s*.34,1.45,0);
+ arms.push(shoulder);
+}
+// modelin ön yönü -Z
+soldier.position.set(0,0,5);
+
+const state={forward:0,side:0,yaw:0,pitch:-.12};
+let joyActive=false,lookActive=false,lastX=0,lastY=0;
+const joy=document.querySelector('#joy'),knob=document.querySelector('#knob');
+function joyMove(e){
+ const r=joy.getBoundingClientRect();let x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+ const max=39,l=Math.hypot(x,y);if(l>max){x=x/l*max;y=y/l*max}
+ state.side=x/max;state.forward=-y/max;
+ knob.style.left=(38+x)+'px';knob.style.top=(38+y)+'px';
+}
+joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});
+function stopJoy(){joyActive=false;state.forward=0;state.side=0;knob.style.left='38px';knob.style.top='38px'}
+joy.addEventListener('pointerup',stopJoy);joy.addEventListener('pointercancel',stopJoy);
+const look=document.querySelector('#look');
+look.addEventListener('pointerdown',e=>{lookActive=true;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)});
+look.addEventListener('pointermove',e=>{
+ if(!lookActive)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+ state.yaw-=dx*.006;state.pitch=Math.max(-.55,Math.min(.25,state.pitch+dy*.004));
+});
+function stopLook(){lookActive=false}
+look.addEventListener('pointerup',stopLook);look.addEventListener('pointercancel',stopLook);
+
+document.querySelector('#reset').onclick=()=>{soldier.position.set(0,0,5);state.yaw=0;state.pitch=-.12;stopJoy()};
+const clock=new THREE.Clock();
+let walkTime=0;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const speed=4.2;
+ const f=state.forward*speed*dt,s=state.side*speed*dt;
+ const forward=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw));
+ const right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw));
+ soldier.position.addScaledVector(forward,f);
+ soldier.position.addScaledVector(right,s);
+ const moving=Math.hypot(state.forward,state.side)>.08;
+ if(moving){
+  soldier.rotation.y=state.yaw+Math.atan2(state.side,state.forward);
+  walkTime+=dt*10;
+ } else {
+  // Hareket bitince uzuvlar doğal başlangıç pozisyonuna döner
+  walkTime*=Math.max(0,1-dt*8);
+ }
+ const stride=moving?Math.sin(walkTime)*.48:Math.sin(walkTime)*.06;
+ legs[0].rotation.x=stride;
+ legs[1].rotation.x=-stride;
+ arms[0].rotation.x=-stride*.72;
+ arms[1].rotation.x=stride*.72;
+ // Gövdeye hafif adım ritmi
+ soldier.position.y=moving?Math.abs(Math.sin(walkTime*2))*.035:0;
+ const target=new THREE.Vector3(soldier.position.x,1.45,soldier.position.z);
+ const distance=5.4;
+ const camOffset=new THREE.Vector3(Math.sin(state.yaw)*distance,2.2+state.pitch*3,Math.cos(state.yaw)*distance);
+ const desired=target.clone().add(camOffset);
+ camera.position.lerp(desired,1-Math.pow(.001,dt));
+ camera.lookAt(target);
+ renderer.render(scene,camera);
+ document.querySelector('#coords').textContent=`Konum: ${Math.round(soldier.position.x)} / ${Math.round(soldier.position.z)}`;
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
