@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>P4TKYX FRONTLINE — Prototip 0.1</title>
+<style>
+:root{--red:#e12b35;--bg:#090b0f;--panel:#151a21;--muted:#9ba5b1}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f4f5f7;font-family:Arial,sans-serif;touch-action:none}
+#game{display:block;width:100vw;height:100dvh;background:#20282b}
+.hud{position:fixed;z-index:2;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.brand,.stats{background:#090b0fdd;border:1px solid #39414b;padding:9px 11px;border-radius:8px;box-shadow:0 4px 18px #0008}
+.brand b{color:var(--red);letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:3px}
+.stats{text-align:right;font-size:12px;line-height:1.6}.stats strong{color:#ff626a}
+#message{position:fixed;z-index:3;top:92px;left:50%;transform:translateX(-50%);background:#080a0dcc;border:1px solid #5a252b;padding:8px 12px;border-radius:7px;font-size:12px;white-space:nowrap}
+.controls{position:fixed;z-index:3;bottom:22px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+.pad{width:124px;height:124px;border:1px solid #ffffff45;border-radius:50%;background:#0a0d12a8;position:relative;pointer-events:auto}
+.knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#d52b35cc;border:2px solid #ff8b91;left:37px;top:37px;box-shadow:0 0 18px #e12b3555}
+.actions{display:flex;gap:12px;align-items:end;pointer-events:auto}
+.action{border:1px solid #ff626a;background:#8f1c25dd;color:white;border-radius:50%;width:68px;height:68px;font-weight:bold;font-size:11px}
+.action.secondary{width:58px;height:58px;background:#171d25dd;border-color:#8c98a5}
+#overlay{position:fixed;inset:0;z-index:5;background:#080a0fee;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{max-width:360px;width:100%;background:linear-gradient(145deg,#1b222b,#0d1117);border:1px solid #6b252b;border-radius:14px;padding:24px;text-align:center}
+.card h1{font-size:25px;letter-spacing:2px;margin:0 0 6px}.card h1 span{color:var(--red)}
+.card p{color:#b7c0ca;font-size:13px;line-height:1.5}
+.start{width:100%;padding:15px;border:0;border-radius:8px;background:var(--red);color:white;font-weight:bold;letter-spacing:1px;font-size:14px;margin-top:10px}
+.note{font-size:10px!important;color:#89939f!important}
+@media(min-width:700px){.controls{max-width:760px;left:50%;right:auto;width:90%;transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="hud"><div class="brand"><b>P4TKYX</b> FRONTLINE<small>PROTOTİP 0.1 · ŞEHİR</small></div><div class="stats">TAKIM <strong>40 / 40</strong><br>HEDEF <strong id="score">0 / 5</strong></div></div>
+<div id="message">Eğitim alanı · Hareket et ve işaretli hedefleri bul</div>
+<div class="controls"><div class="pad" id="pad"><div class="knob" id="knob"></div></div><div class="actions"><button class="action secondary" id="look">BAKIŞ</button><button class="action" id="tag">İŞARETLE</button></div></div>
+<div id="overlay"><div class="card"><h1><span>P4TKYX</span> FRONTLINE</h1><p>İlk şehir prototipine hoş geldin. Parmağını sol kontrol alanında sürükleyerek karakteri hareket ettir. Kırmızı işaretli eğitim hedeflerine yaklaş ve <b>İŞARETLE</b> düğmesine bas.</p><button class="start" id="start">EĞİTİME BAŞLA</button><p class="note">Bu, tarayıcıda çalışan erken bir oynanış taslağıdır; çevrim içi 40v40 henüz etkin değildir.</p></div></div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,player={x:0,y:0,dir:0},score=0,started=false,targets=[],move={x:0,y:0},lookMode=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);makeTargets()}
+function makeTargets(){targets=[];for(let i=0;i<5;i++)targets.push({x:(Math.random()-.5)*850,y:(Math.random()-.5)*850,done:false})}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#293236';ctx.fillRect(0,0,W,H);
+let ox=W/2-player.x,oy=H/2-player.y;
+ctx.save();ctx.translate(ox,oy);
+// street grid and blocks
+ctx.fillStyle='#394247';for(let x=-1200;x<=1200;x+=240)ctx.fillRect(x-42,-1300,84,2600);for(let y=-1200;y<=1200;y+=240)ctx.fillRect(-1300,y-42,2600,84);
+for(let x=-1200;x<=1200;x+=240)for(let y=-1200;y<=1200;y+=240){ctx.fillStyle=((x+y)/240)%2?'#535b5e':'#485155';ctx.fillRect(x+55,y+55,130,130);ctx.fillStyle='#687174';ctx.fillRect(x+67,y+67,106,106);ctx.fillStyle='#333b40';ctx.fillRect(x+85,y+85,70,70)}
+// cover props
+for(let x=-1100;x<=1100;x+=120)for(let y=-1100;y<=1100;y+=120){if((Math.abs(x+y)/120)%3<1){ctx.fillStyle='#77715f';ctx.fillRect(x+10,y+8,24,12)}}
+targets.forEach(t=>{if(t.done)return;ctx.beginPath();ctx.arc(t.x,t.y,18,0,Math.PI*2);ctx.fillStyle='#d92f3b';ctx.fill();ctx.strokeStyle='#ffb0b4';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText('E',t.x,t.y+4)});
+ctx.restore();
+// player
+ctx.save();ctx.translate(W/2,H/2);ctx.rotate(player.dir);ctx.fillStyle='#111820';ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d7dde2';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#e12b35';ctx.fillRect(-5,-20,10,13);ctx.restore();
+// compass
+ctx.fillStyle='#ffffffaa';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('N',W/2, H/2-35);
+requestAnimationFrame(draw)}
+function update(){if(!started)return;player.x+=move.x*3.2;player.y+=move.y*3.2;if(Math.abs(move.x)+Math.abs(move.y)>.1)player.dir=Math.atan2(move.y,move.x)}
+function loop(){update();requestAnimationFrame(loop)}
+const pad=document.getElementById('pad'),knob=document.getElementById('knob');let active=false;
+function setMove(e){let r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;move={x:dx/max,y:dy/max}}
+pad.addEventListener('pointerdown',e=>{active=true;pad.setPointerCapture(e.pointerId);setMove(e)});
+pad.addEventListener('pointermove',e=>{if(active)setMove(e)});
+function stop(){active=false;move={x:0,y:0};knob.style.transform='translate(0,0)'}
+pad.addEventListener('pointerup',stop);pad.addEventListener('pointercancel',stop);
+document.getElementById('tag').onclick=()=>{if(!started)return;let t=targets.filter(t=>!t.done).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(t&&Math.hypot(t.x-player.x,t.y-player.y)<95){t.done=true;score++;document.getElementById('score').textContent=score+' / 5';document.getElementById('message').textContent=score===5?'Eğitim tamamlandı! Harika başlangıç.':'Hedef işaretlendi · '+(5-score)+' hedef kaldı';}else document.getElementById('message').textContent='Hedefe biraz daha yaklaş';};
+document.getElementById('look').onclick=()=>{lookMode=!lookMode;player.dir+=Math.PI/4;document.getElementById('message').textContent=lookMode?'Bakış yönü değiştirildi':'Hareket moduna dönüldü'};
+document.getElementById('start').onclick=()=>{started=true;document.getElementById('overlay').style.display='none';document.getElementById('message').textContent='Eğitim alanı · Hedeflere yaklaş ve işaretle'};
+addEventListener('resize',resize);resize();draw();loop();
+</script>
+</body></html>
